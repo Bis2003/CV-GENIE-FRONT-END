@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Editable Resume - Olivia Wilson</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.22.5/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      .editor-panel {
+        width: 100%;
+        background-color: #fff;
+        border-bottom: 1px solid #ccc;
+        padding: 10px 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        font-size: 14px;
+      }
+      .editor-panel .color-controls {
+        display: flex;
+        justify-content: center;
+        flex-grow: 1;
+        gap: 15px;
+      }
+      .editor-panel .control-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .editor-panel label {
+        margin-right: 5px;
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .editor-panel input {
+        width: auto;
+        min-width: 80px;
+        margin: 0;
+        padding: 4px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        font-size: 12px;
+      }
+      .editor-panel button {
+        width: auto;
+        padding: 6px 12px;
+        margin: 0;
+        background-color: #3498db;
+        color: #fff;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .editor-panel button:hover {
+        background-color: #2980b9;
+      }
+      .editor-panel button:disabled {
+        background-color: #cccccc;
+        cursor: not-allowed;
+      }
+      .resume-container {
+        margin: 20px auto;
+        width: 210mm;
+        height: 297mm;
+        box-sizing: border-box;
+        font-size: 14px;
+        line-height: 1.4;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+      .delete-btn {
+        background-color: #e74c3c;
+        margin-left: 10px;
+        padding: 2px 8px;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .delete-btn:hover {
+        background-color: #c0392b;
+      }
+      .hide-for-pdf {
+        display: block;
+      }
+      .pdf-mode .hide-for-pdf {
+        display: none !important;
+      }
+      .custom-list {
+        list-style: none !important;
+        padding-left: 0 !important;
+        margin: 0 !important;
+      }
+      .custom-list li {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 5px !important;
+        line-height: 1.4 !important;
+      }
+      .custom-list .bullet {
+        flex-shrink: 0;
+        margin-right: 8px;
+        font-size: 14px;
+        line-height: 1.4;
+        color: #000;
+      }
+      .custom-list .content {
+        flex-grow: 1;
+      }
+      .custom-list li .delete-btn {
+        margin-left: 10px;
+      }
+      .sidebar {
+        flex: 0 0 33.333%;
+        height: 100%;
+      }
+      .main-content {
+        flex: 0 0 66.667%;
+      }
+      @media (max-width: 768px) {
+        .editor-panel .color-controls {
+          flex-direction: column;
+          align-items: center;
+        }
+        .sidebar,
+        .main-content {
+          flex: 0 0 100%;
+        }
+      }
+      @media print {
+        .resume-container {
+          margin: 0;
+          padding: 10px;
+          width: 210mm;
+          height: 297mm;
+        }
+        .resume-section,
+        .experience-entry,
+        .education-entry {
+          margin-bottom: 10px !important;
+        }
+        .custom-list {
+          list-style: none !important;
+          padding-left: 0 !important;
+          margin: 0 !important;
+        }
+        .custom-list li {
+          display: flex;
+          align-items: flex-start;
+          margin-bottom: 5px !important;
+          line-height: 1.4 !important;
+        }
+        .custom-list .bullet {
+          flex-shrink: 0;
+          margin-right: 8px;
+          font-size: 14px;
+          line-height: 1.4;
+          color: #000;
+        }
+        .custom-list .content {
+          flex-grow: 1;
+        }
+        .force-page-break {
+          page-break-before: always !important;
+        }
+        .hide-for-pdf {
+          display: none !important;
+        }
+        .editor-panel {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel">
+      const { jsPDF } = window.jspdf;
+
+      const initialResumeData = {
+        name: "<span>Olivia Wilson</span>",
+        title: "<span>Marketing Manager</span>",
+        contact: {
+          phone: "<span>+123-456-7890</span>",
+          email: "<span>hello@reallygreatsite.com</span>",
+          address: "<span>123 Anywhere St., Any City</span>",
+          website: "<span>www.reallygreatsite.com</span>",
+        },
+        profile:
+          "<span>Experienced and results-driven Marketing Manager with a proven track record in developing and executing successful marketing strategies. I am seeking a challenging role where I can contribute my skills in strategic planning, team leadership, and creative problem-solving to achieve business objectives.</span>",
+        education: [
+          {
+            degree: "<span>Master of Business Management</span>",
+            institution: "<span>Borcelle University</span>",
+            years: "<span>2029 - 2030</span>",
+            gpa: "<span></span>",
+          },
+          {
+            degree: "<span>Bachelor of Business Management</span>",
+            institution: "<span>Borcelle University</span>",
+            years: "<span>2025 - 2029</span>",
+            gpa: "<span>GPA: 3.8/4.0</span>",
+          },
+        ],
+        skills: [
+          "<span>Project Management</span>",
+          "<span>Public Relations</span>",
+          "<span>Teamwork</span>",
+          "<span>Time Management</span>",
+          "<span>Leadership</span>",
+        ],
+        languages: [
+          "<span>English: Fluent</span>",
+          "<span>French: Fluent</span>",
+          "<span>German: Basics</span>",
+        ],
+        experience: [
+          {
+            role: "<span>Marketing Manager & Specialist</span>",
+            company: "<span>Borcelle Studio</span>",
+            years: "<span>2030 - Present</span>",
+            achievements: [
+              "<span>Led the development and implementation of comprehensive marketing strategies that resulted in a 20% increase in brand visibility and a 15% growth in sales within the first year.</span>",
+              "<span>Successfully launched and managed multiple cross-channel campaigns, including digital marketing, social media, and traditional advertising, resulting in improved customer acquisition and retention rates.</span>",
+            ],
+          },
+          {
+            role: "<span>Marketing Manager & Specialist</span>",
+            company: "<span>Fauget Studio</span>",
+            years: "<span>2025 - 2029</span>",
+            achievements: [
+              "<span>Conducted market research to identify emerging trends and consumer preferences, providing valuable insights for product development and positioning.</span>",
+              "<span>Oversaw the creation of engaging content for various platforms, collaborating with internal teams and external agencies to ensure consistency.</span>",
+            ],
+          },
+          {
+            role: "<span>Marketing Coordinator</span>", // Corrected 'Four' to 'role'
+            company: "<span>Studio Shodwe</span>",
+            years: "<span>2023 - 2024</span>",
+            achievements: [
+              "<span>Developed and executed targeted marketing campaigns that increased lead generation by 25%.</span>",
+              "<span>Implemented SEO strategies that improved website traffic by 30%.</span>",
+              "<span>Collaborated with sales teams to create effective sales collateral.</span>",
+            ],
+          },
+        ],
+        styles: {
+          primaryColor: "#ffffff",
+          accentColor: "#3498db",
+          sidebarColor: "#f1f1f1",
+          selectedTextColor: "#000000",
+        },
+      };
+
+      function ResumeEditor() {
+        const [resumeData, setResumeData] = React.useState(initialResumeData);
+        const [isPDFMode, setPDFMode] = React.useState(false);
+        const [overflowWarning, setOverflowWarning] = React.useState(false);
+
+        const cleanResumeData = (data) => {
+          const placeholderValues = ["Delete", "DeleteDelete"];
+          const isPlaceholder = (value) => {
+            if (!value) return true;
+            const div = document.createElement("div");
+            div.innerHTML = value;
+            return placeholderValues.includes(div.textContent.trim());
+          };
+
+          return {
+            ...data,
+            education: data.education.filter(
+              (edu) =>
+                !isPlaceholder(edu.degree) &&
+                !isPlaceholder(edu.institution) &&
+                !isPlaceholder(edu.years)
+            ),
+            experience: data.experience
+              .filter(
+                (exp) =>
+                  !isPlaceholder(exp.role) &&
+                  !isPlaceholder(exp.company) &&
+                  !isPlaceholder(exp.years)
+              )
+              .map((exp) => ({
+                ...exp,
+                achievements: exp.achievements.filter(
+                  (ach) => !isPlaceholder(ach)
+                ),
+              })),
+            skills: data.skills.filter((skill) => !isPlaceholder(skill)),
+            languages: data.languages.filter((lang) => !isPlaceholder(lang)),
+          };
+        };
+
+        const sanitizeInput = (value) => {
+          return value.trim() || "<span></span>";
+        };
+
+        const updateContentEditableState = (element) => {
+          const htmlContent = element.innerHTML;
+          const field = element.getAttribute("data-field");
+          const section = element.getAttribute("data-section");
+          const index = element.getAttribute("data-index");
+          const subIndex = element.getAttribute("data-sub-index");
+
+          setResumeData((prev) => {
+            const newData = { ...prev };
+            if (section === "contact") {
+              newData.contact[field] = sanitizeInput(htmlContent);
+            } else if (section === "education" && index !== null) {
+              newData.education[parseInt(index)][field] =
+                sanitizeInput(htmlContent);
+            } else if (section === "experience" && index !== null) {
+              if (subIndex !== null) {
+                newData.experience[parseInt(index)].achievements[
+                  parseInt(subIndex)
+                ] = sanitizeInput(htmlContent);
+              } else {
+                newData.experience[parseInt(index)][field] =
+                  sanitizeInput(htmlContent);
+              }
+            } else if (section === "skills" && index !== null) {
+              newData.skills[parseInt(index)] = sanitizeInput(htmlContent);
+            } else if (section === "languages" && index !== null) {
+              newData.languages[parseInt(index)] = sanitizeInput(htmlContent);
+            } else {
+              newData[field] = sanitizeInput(htmlContent);
+            }
+            return newData;
+          });
+          checkOverflow();
+        };
+
+        const handleTextChange = (
+          e,
+          field,
+          section = null,
+          index = null,
+          subIndex = null
+        ) => {
+          const resumeElement = document.querySelector(".resume-container");
+          const maxHeightPx = 297 * (96 / 25.4);
+          const originalContent = e.target.innerHTML;
+
+          updateContentEditableState(e.target);
+          if (resumeElement.scrollHeight > maxHeightPx) {
+            setOverflowWarning(true);
+            e.target.innerHTML = originalContent;
+            updateContentEditableState(e.target);
+            alert(
+              "Cannot add more content: Exceeds A4 page size (210mm x 297mm)."
+            );
+            return;
+          }
+          checkOverflow();
+        };
+
+        const handleKeyDown = (e, index, achIndex) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const contentSpan = e.target.querySelector(".content");
+            const selection = window.getSelection();
+            const range = selection.getRangeAt(0);
+            const br = document.createElement("br");
+            range.insertNode(br);
+            range.setStartAfter(br);
+            range.setEndAfter(br);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            updateContentEditableState(contentSpan);
+            checkOverflow();
+          }
+        };
+
+        const handleStyleChange = (field, value) => {
+          setResumeData((prev) => ({
+            ...prev,
+            styles: { ...prev.styles, [field]: value },
+          }));
+          const selection = window.getSelection();
+          if (!selection.rangeCount || selection.isCollapsed) return;
+
+          const range = selection.getRangeAt(0);
+          const contentEditable = range.commonAncestorContainer;
+          const parentEditable =
+            contentEditable.nodeType === 3
+              ? contentEditable.parentElement
+              : contentEditable;
+          const editableElement = parentEditable.closest("[contenteditable]");
+          if (!editableElement) return;
+
+          const span = document.createElement("span");
+          span.style.color = value;
+
+          try {
+            range.surroundContents(span);
+            updateContentEditableState(editableElement);
+          } catch (e) {
+            console.warn("Cannot surround contents:", e);
+            const newNode = document.createElement("span");
+            newNode.style.color = value;
+            newNode.appendChild(range.extractContents());
+            range.insertNode(newNode);
+            updateContentEditableState(editableElement);
+          }
+
+          selection.removeAllRanges();
+          checkOverflow();
+        };
+
+        const handleSkillChange = (index, e) => {
+          const resumeElement = document.querySelector(".resume-container");
+          const maxHeightPx = 297 * (96 / 25.4);
+          const originalContent = e.target.innerHTML;
+
+          updateContentEditableState(e.target);
+          if (resumeElement.scrollHeight > maxHeightPx) {
+            setOverflowWarning(true);
+            e.target.innerHTML = originalContent;
+            updateContentEditableState(e.target);
+            alert(
+              "Cannot add more content: Exceeds A4 page size (210mm x 297mm)."
+            );
+            return;
+          }
+          checkOverflow();
+        };
+
+        const handleLanguageChange = (index, e) => {
+          const resumeElement = document.querySelector(".resume-container");
+          const maxHeightPx = 297 * (96 / 25.4);
+          const originalContent = e.target.innerHTML;
+
+          updateContentEditableState(e.target);
+          if (resumeElement.scrollHeight > maxHeightPx) {
+            setOverflowWarning(true);
+            e.target.innerHTML = originalContent;
+            updateContentEditableState(e.target);
+            alert(
+              "Cannot add more content: Exceeds A4 page size (210mm x 297mm)."
+            );
+            return;
+          }
+          checkOverflow();
+        };
+
+        const deleteSkill = (index) => {
+          setResumeData((prev) => ({
+            ...prev,
+            skills: prev.skills.filter((_, i) => i !== index),
+          }));
+          checkOverflow();
+        };
+
+        const deleteLanguage = (index) => {
+          setResumeData((prev) => ({
+            ...prev,
+            languages: prev.languages.filter((_, i) => i !== index),
+          }));
+          checkOverflow();
+        };
+
+        const deleteEducation = (index) => {
+          setResumeData((prev) => ({
+            ...prev,
+            education: prev.education.filter((_, i) => i !== index),
+          }));
+          checkOverflow();
+        };
+
+        const deleteExperience = (index) => {
+          setResumeData((prev) => ({
+            ...prev,
+            experience: prev.experience.filter((_, i) => i !== index),
+          }));
+          checkOverflow();
+        };
+
+        const deleteAchievement = (expIndex, achIndex) => {
+          setResumeData((prev) => {
+            const newExperience = [...prev.experience];
+            newExperience[expIndex].achievements = newExperience[
+              expIndex
+            ].achievements.filter((_, i) => i !== achIndex);
+            return { ...prev, experience: newExperience };
+          });
+          checkOverflow();
+        };
+
+        const checkOverflow = () => {
+          const resumeElement = document.querySelector(".resume-container");
+          const maxHeightPx = 297 * (96 / 25.4);
+          if (resumeElement && resumeElement.scrollHeight > maxHeightPx) {
+            setOverflowWarning(true);
+          } else {
+            setOverflowWarning(false);
+          }
+        };
+
+        const downloadPDF = () => {
+          if (overflowWarning) {
+            alert(
+              "Cannot download PDF: Content exceeds A4 page size (210mm x 297mm). Please reduce content to fit within one page."
+            );
+            return;
+          }
+
+          setPDFMode(true);
+          const style = document.createElement("style");
+          style.textContent = ".hide-for-pdf { display: none !important; }";
+          document.head.appendChild(style);
+
+          setTimeout(() => {
+            const resumeElement = document.querySelector(".resume-container");
+            const cleanedData = cleanResumeData(resumeData);
+            const scale = 2;
+            const width = 210 * (96 / 25.4);
+            const height = 297 * (96 / 25.4);
+            const ptPerPx = 72 / 96;
+
+            html2canvas(resumeElement, {
+              scale: scale,
+              useCORS: true,
+              scrollX: 0,
+              scrollY: 0,
+              width: width,
+              height: height,
+              windowWidth: document.documentElement.scrollWidth,
+              windowHeight: document.documentElement.scrollHeight,
+            })
+              .then((canvas) => {
+                const imgData = canvas.toDataURL("image/png");
+                const pdf = new jsPDF({
+                  orientation: "portrait",
+                  unit: "pt",
+                  format: "a4",
+                });
+                const imgProps = pdf.getImageProperties(imgData);
+                const imgHeight = (imgProps.height * 595) / imgProps.width;
+
+                pdf.addImage(
+                  imgData,
+                  "PNG",
+                  0,
+                  0,
+                  595,
+                  Math.min(imgHeight, 842)
+                );
+                pdf.save("resume.pdf");
+                document.head.removeChild(style);
+                setPDFMode(false);
+              })
+              .catch((error) => {
+                console.error("Error generating PDF:", error);
+                alert("Failed to generate PDF. Check console for details.");
+                document.head.removeChild(style);
+                setPDFMode(false);
+              });
+          }, 100);
+        };
+
+        return (
+          <div className={`flex flex-col ${isPDFMode ? "pdf-mode" : ""}`}>
+            <div className="editor-panel">
+              <div></div>
+              <div className="color-controls">
+                <div className="control-group">
+                  <label>Primary Color:</label>
+                  <input
+                    type="color"
+                    value={resumeData.styles.primaryColor}
+                    onChange={(e) =>
+                      handleStyleChange("primaryColor", e.target.value)
+                    }
+                  />
+                </div>
+                <div className="control-group">
+                  <label>Line Color:</label>
+                  <input
+                    type="color"
+                    value={resumeData.styles.accentColor}
+                    onChange={(e) =>
+                      handleStyleChange("accentColor", e.target.value)
+                    }
+                  />
+                </div>
+                <div className="control-group">
+                  <label>Sidebar Color:</label>
+                  <input
+                    type="color"
+                    value={resumeData.styles.sidebarColor}
+                    onChange={(e) =>
+                      handleStyleChange("sidebarColor", e.target.value)
+                    }
+                  />
+                </div>
+                <div className="control-group">
+                  <label>Text Color:</label>
+                  <input
+                    type="color"
+                    value={resumeData.styles.selectedTextColor}
+                    onChange={(e) =>
+                      handleStyleChange("selectedTextColor", e.target.value)
+                    }
+                  />
+                </div>
+              </div>
+              <div className="control-group">
+                <button onClick={downloadPDF} disabled={overflowWarning}>
+                  Download PDF
+                </button>
+                {overflowWarning && (
+                  <p className="text-red-500 text-sm">
+                    Warning: Content exceeds A4 page size (210mm x 297mm).
+                    Please reduce content to enable PDF download.
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="portrait">
+              <div
+                className="resume-container bg-white shadow-lg rounded-lg overflow-hidden"
+                style={{ border: `2px solid ${resumeData.styles.accentColor}` }}
+              >
+                <div
+                  className="p-5 text-center resume-section"
+                  style={{ backgroundColor: resumeData.styles.primaryColor }}
+                >
+                  <h1
+                    className="text-2xl font-bold"
+                    contentEditable
+                    onBlur={(e) => handleTextChange(e, "name")}
+                    data-field="name"
+                    dangerouslySetInnerHTML={{ __html: resumeData.name }}
+                  />
+                  <h2
+                    className="text-lg"
+                    contentEditable
+                    onBlur={(e) => handleTextChange(e, "title")}
+                    data-field="title"
+                    dangerouslySetInnerHTML={{ __html: resumeData.title }}
+                  />
+                </div>
+                <div className="flex flex-col md:flex-row h-full">
+                  <div
+                    className="sidebar p-5"
+                    style={{ backgroundColor: resumeData.styles.sidebarColor }}
+                  >
+                    <div className="mb-5 resume-section">
+                      <h3
+                        className="text-lg font-semibold border-b-2 pb-2"
+                        style={{ borderColor: resumeData.styles.accentColor }}
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "contactHeading")}
+                        data-field="contactHeading"
+                        dangerouslySetInnerHTML={{
+                          __html: "<span>Contact</span>",
+                        }}
+                      />
+                      <p
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "phone", "contact")}
+                        data-field="phone"
+                        data-section="contact"
+                        dangerouslySetInnerHTML={{
+                          __html: resumeData.contact.phone,
+                        }}
+                      />
+                      <p
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "email", "contact")}
+                        data-field="email"
+                        data-section="contact"
+                        dangerouslySetInnerHTML={{
+                          __html: resumeData.contact.email,
+                        }}
+                      />
+                      <p
+                        contentEditable
+                        onBlur={(e) =>
+                          handleTextChange(e, "address", "contact")
+                        }
+                        data-field="address"
+                        data-section="contact"
+                        dangerouslySetInnerHTML={{
+                          __html: resumeData.contact.address,
+                        }}
+                      />
+                      <p
+                        contentEditable
+                        onBlur={(e) =>
+                          handleTextChange(e, "website", "contact")
+                        }
+                        data-field="website"
+                        data-section="contact"
+                        dangerouslySetInnerHTML={{
+                          __html: resumeData.contact.website,
+                        }}
+                      />
+                    </div>
+                    <div className="mb-5 resume-section">
+                      <h3
+                        className="text-lg font-semibold border-b-2 pb-2"
+                        style={{ borderColor: resumeData.styles.accentColor }}
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "skillsHeading")}
+                        data-field="skillsHeading"
+                        dangerouslySetInnerHTML={{
+                          __html: "<span>Skills</span>",
+                        }}
+                      />
+                      <ul className="custom-list">
+                        {resumeData.skills.map((skill, index) => (
+                          <li key={index} className="flex items-center my-1">
+                            <span className="bullet">•</span>
+                            <span
+                              className="content"
+                              contentEditable
+                              onBlur={(e) => handleSkillChange(index, e)}
+                              data-field="skills"
+                              data-section="skills"
+                              data-index={index}
+                              dangerouslySetInnerHTML={{ __html: skill }}
+                            />
+                            <button
+                              className="delete-btn hide-for-pdf"
+                              title="Delete Skill"
+                              onClick={() => deleteSkill(index)}
+                            >
+                              Delete
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="resume-section">
+                      <h3
+                        className="text-lg font-semibold border-b-2 pb-2"
+                        style={{ borderColor: resumeData.styles.accentColor }}
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "languagesHeading")}
+                        data-field="languagesHeading"
+                        dangerouslySetInnerHTML={{
+                          __html: "<span>Languages</span>",
+                        }}
+                      />
+                      <ul className="custom-list">
+                        {resumeData.languages.map((language, index) => (
+                          <li key={index} className="flex items-center my-1">
+                            <span className="bullet">•</span>
+                            <span
+                              className="content"
+                              contentEditable
+                              onBlur={(e) => handleLanguageChange(index, e)}
+                              data-field="languages"
+                              data-section="languages"
+                              data-index={index}
+                              dangerouslySetInnerHTML={{ __html: language }}
+                            />
+                            <button
+                              className="delete-btn hide-for-pdf"
+                              title="Delete Language"
+                              onClick={() => deleteLanguage(index)}
+                            >
+                              Delete
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                  <div className="main-content p-5">
+                    <div className="mb-5 resume-section">
+                      <h3
+                        className="text-lg font-semibold border-b-2 pb-2"
+                        style={{ borderColor: resumeData.styles.accentColor }}
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "profileHeading")}
+                        data-field="profileHeading"
+                        dangerouslySetInnerHTML={{
+                          __html: "<span>Profile Summary</span>",
+                        }}
+                      />
+                      <p
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "profile")}
+                        data-field="profile"
+                        dangerouslySetInnerHTML={{ __html: resumeData.profile }}
+                      />
+                    </div>
+                    <div className="mb-5 resume-section">
+                      <h3
+                        className="text-lg font-semibold border-b-2 pb-2"
+                        style={{ borderColor: resumeData.styles.accentColor }}
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "educationHeading")}
+                        data-field="educationHeading"
+                        dangerouslySetInnerHTML={{
+                          __html: "<span>Education</span>",
+                        }}
+                      />
+                      {resumeData.education.map((edu, index) => (
+                        <div
+                          key={index}
+                          className="mb-3 flex items-start education-entry"
+                        >
+                          <div className="flex-1">
+                            <h4
+                              contentEditable
+                              onBlur={(e) =>
+                                handleTextChange(
+                                  e,
+                                  "degree",
+                                  "education",
+                                  index
+                                )
+                              }
+                              data-field="degree"
+                              data-section="education"
+                              data-index={index}
+                              dangerouslySetInnerHTML={{ __html: edu.degree }}
+                            />
+                            <p
+                              contentEditable
+                              onBlur={(e) =>
+                                handleTextChange(
+                                  e,
+                                  "institution",
+                                  "education",
+                                  index
+                                )
+                              }
+                              data-field="institution"
+                              data-section="education"
+                              data-index={index}
+                              dangerouslySetInnerHTML={{
+                                __html: `${edu.institution}, ${edu.years}`,
+                              }}
+                            />
+                            {edu.gpa && (
+                              <p
+                                contentEditable
+                                onBlur={(e) =>
+                                  handleTextChange(e, "gpa", "education", index)
+                                }
+                                data-field="gpa"
+                                data-section="education"
+                                data-index={index}
+                                dangerouslySetInnerHTML={{ __html: edu.gpa }}
+                              />
+                            )}
+                          </div>
+                          <button
+                            className="delete-btn hide-for-pdf"
+                            title="Delete Education Entry"
+                            onClick={() => deleteEducation(index)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="resume-section">
+                      <h3
+                        className="text-lg font-semibold border-b-2 pb-2"
+                        style={{ borderColor: resumeData.styles.accentColor }}
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "experienceHeading")}
+                        data-field="experienceHeading"
+                        dangerouslySetInnerHTML={{
+                          __html: "<span>Work Experience</span>",
+                        }}
+                      />
+                      {resumeData.experience.map((exp, index) => (
+                        <div
+                          key={index}
+                          className="mb-3 flex items-start experience-entry"
+                        >
+                          <div className="flex-1">
+                            <h4
+                              contentEditable
+                              onBlur={(e) =>
+                                handleTextChange(e, "role", "experience", index)
+                              }
+                              data-field="role"
+                              data-section="experience"
+                              data-index={index}
+                              dangerouslySetInnerHTML={{ __html: exp.role }}
+                            />
+                            <p
+                              contentEditable
+                              onBlur={(e) =>
+                                handleTextChange(
+                                  e,
+                                  "company",
+                                  "experience",
+                                  index
+                                )
+                              }
+                              data-field="company"
+                              data-section="experience"
+                              data-index={index}
+                              dangerouslySetInnerHTML={{
+                                __html: `${exp.company}, ${exp.years}`,
+                              }}
+                            />
+                            <ul className="custom-list">
+                              {exp.achievements.map((ach, achIndex) => (
+                                <li
+                                  key={achIndex}
+                                  className="flex items-start"
+                                  onKeyDown={(e) =>
+                                    handleKeyDown(e, index, achIndex)
+                                  }
+                                >
+                                  <span className="bullet">•</span>
+                                  <span
+                                    className="content"
+                                    contentEditable
+                                    onBlur={(e) =>
+                                      handleTextChange(
+                                        e,
+                                        "achievements",
+                                        "experience",
+                                        index,
+                                        achIndex
+                                      )
+                                    }
+                                    data-field="achievements"
+                                    data-section="experience"
+                                    data-index={index}
+                                    data-sub-index={achIndex}
+                                    dangerouslySetInnerHTML={{ __html: ach }}
+                                  />
+                                  <button
+                                    className="delete-btn hide-for-pdf"
+                                    title="Delete Achievement"
+                                    onClick={() =>
+                                      deleteAchievement(index, achIndex)
+                                    }
+                                  >
+                                    Delete
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          <button
+                            className="delete-btn hide-for-pdf"
+                            title="Delete Experience Entry"
+                            onClick={() => deleteExperience(index)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<ResumeEditor />);
+    </script>
+  </body>
+</html>

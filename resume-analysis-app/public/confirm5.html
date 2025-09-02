@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Isabel Mercado - Executive Secretary CV</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.22.5/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+      body {
+        font-family: "Segoe UI", sans-serif;
+        margin: 0;
+        padding: 0.8cm;
+        background-color: #f4f4f4;
+        color: #333;
+        font-size: 9pt;
+        line-height: 1.3;
+        box-sizing: border-box;
+        min-height: 100vh;
+      }
+      .container {
+        width: 794px;
+        min-height: 1123px;
+        max-height: 1123px;
+        margin: 0 auto;
+        padding: 0.8cm;
+        background-color: #fff;
+        box-shadow: 0 2pt 5pt rgba(0, 0, 0, 0.2);
+        box-sizing: border-box;
+        overflow: hidden;
+        border: 2pt solid #000;
+      }
+      .header {
+        text-align: center;
+        border-bottom: 2pt solid #ccc;
+        padding-bottom: 0.2cm;
+        margin-bottom: 0.3cm;
+      }
+      .header h1 {
+        font-size: 16pt;
+        font-weight: bold;
+        margin: 0;
+        text-transform: uppercase;
+      }
+      .header p {
+        font-size: 9pt;
+        margin: 0.05cm 0;
+      }
+      .row {
+        display: flex;
+        gap: 0.6cm;
+      }
+      .column {
+        flex: 1;
+      }
+      .column:first-child {
+        border-right: 2pt solid #333;
+        padding-right: 0.3cm;
+      }
+      .section {
+        margin-bottom: 0.3cm;
+      }
+      .section h2 {
+        font-size: 10pt;
+        font-weight: bold;
+        color: #555;
+        border-bottom: 1pt solid #ddd;
+        padding-bottom: 0.1cm;
+        margin: 0.2cm 0 0.1cm 0;
+        text-transform: uppercase;
+      }
+      .section p,
+      .section li {
+        font-size: 9pt;
+        margin: 0.03cm 0;
+        color: #333;
+      }
+      .section ul {
+        list-style-type: square;
+        margin: 0.03cm 0 0 1cm;
+        padding: 0;
+      }
+      .job-title {
+        font-weight: bold;
+        font-size: 9pt;
+        margin: 0.1cm 0 0.05cm 0;
+      }
+      a {
+        color: #333;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .editor-panel {
+        width: 100%;
+        background-color: #fff;
+        border-bottom: 1px solid #ccc;
+        padding: 10px 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        position: sticky;
+        top: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        font-size: 14px;
+      }
+      .editor-panel .control-group {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .editor-panel label {
+        margin-right: 5px;
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .editor-panel input {
+        width: auto;
+        min-width: 80px;
+        margin: 0;
+        padding: 4px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        font-size: 12px;
+      }
+      .editor-panel button {
+        width: auto;
+        padding: 6px 12px;
+        margin: 0;
+        background-color: #3498db;
+        color: #fff;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .editor-panel button:hover {
+        background-color: #2980b9;
+      }
+      .editor-panel button:disabled {
+        background-color: #cccccc;
+        cursor: not-allowed;
+      }
+      .delete-btn {
+        background-color: #e74c3c;
+        margin-left: 10px;
+        padding: 2px 8px;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 10px;
+      }
+      .delete-btn:hover {
+        background-color: #c0392b;
+      }
+      .hide-for-pdf {
+        display: block;
+      }
+      .pdf-mode .hide-for-pdf {
+        display: none !important;
+      }
+      [contenteditable] {
+        outline: none;
+        border: 1px dashed transparent;
+      }
+      [contenteditable]:focus {
+        border: 1px dashed #3498db;
+      }
+      @media (max-width: 600px) {
+        body {
+          padding: 0.4cm;
+        }
+        .row {
+          flex-direction: column;
+          gap: 0;
+        }
+        .column {
+          width: 100%;
+          border-right: none;
+          padding-right: 0;
+        }
+        .editor-panel {
+          position: static;
+          margin: 10px;
+        }
+        .container {
+          border: 2pt solid;
+        }
+      }
+      @media print {
+        .container {
+          margin: 0 !important;
+          padding: 0.8cm !important;
+          width: 794px !important;
+          height: 1123px !important;
+          max-height: 1123px !important;
+          box-shadow: none;
+          border: 2pt solid;
+        }
+        .column:first-child {
+          border-right: 2pt solid;
+        }
+        .hide-for-pdf,
+        .editor-panel {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel">
+      const { jsPDF } = window.jspdf;
+
+      const initialResumeData = {
+        name: "<span>Isabel Mercado</span>",
+        title: "<span>Executive Secretary</span>",
+        contact: [
+          "<span>123 Anywhere St., Any City</span>",
+          "<span><a href='mailto:hello@reallygreatsite.com'>hello@reallygreatsite.com</a></span>",
+          "<span>+123-456-7890</span>",
+        ],
+        summary:
+          "<span>Highly motivated and professional Executive Secretary with over 7 years of experience providing high-level support to senior executives. Proficient in managing calendars, organizing meetings and events, handling confidential documents, and communicating with internal and external stakeholders. Possess exceptional communication and interpersonal skills with a proven ability to work independently and as part of a team.</span>",
+        summaryHeading: "<span>Summary</span>",
+        experience: [
+          {
+            company: "<span>Ingoude Company | 2018 - Present</span>",
+            role: "<span>Executive Secretary</span>",
+            achievements: [
+              "<span>Manage the schedules and calendars of the CEO and other senior executives</span>",
+              "<span>Coordinate and schedule meetings and conferences with stakeholders</span>",
+              "<span>Prepare and distribute meeting agendas and materials</span>",
+              "<span>Handle confidential information with discretion</span>",
+            ],
+          },
+          {
+            company: "<span>Wardiere Inc. | 2016 - 2018</span>",
+            role: "<span>Executive Secretary</span>",
+            achievements: [
+              "<span>Managed calendars, scheduled appointments, and arranged meetings</span>",
+              "<span>Prepared and distributed reports and presentations</span>",
+              "<span>Handled confidential documents</span>",
+              "<span>Coordinated travel arrangements for executives and guests</span>",
+            ],
+          },
+          {
+            company: "<span>Aldenaire & Partners | 2015 - 2016</span>",
+            role: "<span>Executive Secretary</span>",
+            achievements: [
+              "<span>Assisted with managing schedules, meetings, and travel</span>",
+              "<span>Conducted research and prepared reports</span>",
+              "<span>Provided administrative support (calls, emails, correspondence)</span>",
+            ],
+          },
+        ],
+        experienceHeading: "<span>Professional Experience</span>",
+        skills: [
+          "<span>Strong organizational and time-management skills</span>",
+          "<span>Exceptional communication and interpersonal skills</span>",
+          "<span>Ability to work independently and in teams</span>",
+          "<span>Detail-oriented and multitasker</span>",
+          "<span>Budget management and financial document handling</span>",
+        ],
+        skillsHeading: "<span>Skills</span>",
+        certifications: [
+          "<span>Executive Secretary and Business Administration Certification</span>",
+          "<span>Advanced Executive Assistant and Office Manager Diploma</span>",
+          "<span>Executive Office Professional Certificate Program</span>",
+        ],
+        certificationsHeading: "<span>Certifications</span>",
+        education: [
+          "<span>Bachelor's Degree in Business Administration (2016 – 2020) - Ginyard International Co. University</span>",
+          "<span>Business Administration on Executive Assistance (2020 – 2022) - Studio Shodwe University</span>",
+        ],
+        educationHeading: "<span>Education</span>",
+        styles: {
+          primaryColor: "#ffffff",
+          accentColor: "#000000",
+          selectedTextColor: "#333333",
+        },
+      };
+
+      const debounce = (func, wait) => {
+        let timeout;
+        return (...args) => {
+          clearTimeout(timeout);
+          timeout = setTimeout(() => func(...args), wait);
+        };
+      };
+
+      function ResumeEditor() {
+        const [resumeData, setResumeData] = React.useState(initialResumeData);
+        const [isPDFMode, setPDFMode] = React.useState(false);
+        const [overflowWarning, setOverflowWarning] = React.useState(false);
+
+        const cleanResumeData = (data) => {
+          const placeholderValues = ["Delete", "DeleteDelete"];
+          const isPlaceholder = (value) => {
+            if (!value) return true;
+            const div = document.createElement("div");
+            div.innerHTML = value;
+            return placeholderValues.includes(div.textContent.trim());
+          };
+
+          return {
+            ...data,
+            contact: data.contact.filter((item) => !isPlaceholder(item)),
+            summary: isPlaceholder(data.summary)
+              ? "<span></span>"
+              : data.summary,
+            experience: data.experience
+              .filter(
+                (exp) => !isPlaceholder(exp.company) && !isPlaceholder(exp.role)
+              )
+              .map((exp) => ({
+                ...exp,
+                achievements: exp.achievements.filter(
+                  (ach) => !isPlaceholder(ach)
+                ),
+              })),
+            skills: data.skills.filter((skill) => !isPlaceholder(skill)),
+            certifications: data.certifications.filter(
+              (cert) => !isPlaceholder(cert)
+            ),
+            education: data.education.filter((edu) => !isPlaceholder(edu)),
+          };
+        };
+
+        const checkOverflow = () => {
+          const resumeElement = document.querySelector(".container");
+          if (resumeElement) {
+            if (resumeElement.scrollHeight > 1123) {
+              setOverflowWarning(true);
+            } else {
+              setOverflowWarning(false);
+            }
+          }
+        };
+
+        const downloadPDF = () => {
+          if (overflowWarning) {
+            alert("Cannot download PDF: Content exceeds A4 page size.");
+            return;
+          }
+
+          setPDFMode(true);
+          const resumeElement = document.querySelector(".container");
+          if (!resumeElement) {
+            alert("Resume container not found. Please try again.");
+            setPDFMode(false);
+            return;
+          }
+
+          const clone = resumeElement.cloneNode(true);
+          clone.querySelectorAll(".hide-for-pdf").forEach((el) => el.remove());
+          clone.querySelectorAll("[contenteditable]").forEach((el) => {
+            el.removeAttribute("contenteditable");
+            const div = document.createElement("div");
+            div.innerHTML = el.innerHTML;
+            const spans = div.querySelectorAll("span");
+            spans.forEach((span) => {
+              if (!span.hasAttribute("style")) {
+                const parent = span.parentNode;
+                while (span.firstChild) {
+                  parent.insertBefore(span.firstChild, span);
+                }
+                parent.removeChild(span);
+                parent.normalize();
+              }
+            });
+            el.innerHTML = div.innerHTML;
+            el.removeAttribute("data-field");
+            el.removeAttribute("data-section");
+            el.removeAttribute("data-index");
+            el.removeAttribute("data-sub-index");
+            el.style.textAlign = el.classList.contains("header")
+              ? "center"
+              : "left";
+            el.style.margin = "0";
+            el.style.padding = "0";
+          });
+
+          const header = clone.querySelector(".header");
+          const wrapper = document.createElement("div");
+          wrapper.style.textAlign = "center";
+          wrapper.style.width = "100%";
+          while (header.firstChild) {
+            wrapper.appendChild(header.firstChild);
+          }
+          header.appendChild(wrapper);
+
+          clone.querySelectorAll(".section li").forEach((li) => {
+            li.style.listStyle = "none";
+            li.style.position = "relative";
+            li.style.paddingLeft = "22px";
+            const style = document.createElement("style");
+            style.textContent = `
+                        .section li::before {
+                            content: '•';
+                            position: absolute;
+                            left: 0;
+                            top: 1px;
+                            font-size: 9pt;
+                            color: #333;
+                        }
+                    `;
+            clone.appendChild(style);
+          });
+
+          clone.style.backgroundColor = resumeData.styles.primaryColor;
+          clone.style.width = "794px";
+          clone.style.minHeight = "1123px";
+          clone.style.maxHeight = "1123px";
+          clone.style.margin = "0 auto";
+          clone.style.padding = "0.8cm";
+          clone.style.fontFamily = "'Segoe UI', sans-serif";
+          clone.style.fontSize = "9pt";
+          clone.style.lineHeight = "1.3";
+          clone.style.color = "#333";
+          clone.style.boxSizing = "border-box";
+          clone.style.overflow = "hidden";
+          clone.style.border = `2pt solid ${resumeData.styles.accentColor}`;
+
+          const headerH1 = clone.querySelector(".header h1");
+          headerH1.style.textAlign = "center";
+          headerH1.style.fontSize = "16pt";
+          headerH1.style.fontWeight = "bold";
+          headerH1.style.margin = "0";
+          headerH1.style.textTransform = "uppercase";
+          headerH1.style.color = "#333";
+
+          const headerPs = clone.querySelectorAll(".header p");
+          headerPs.forEach((p) => {
+            p.style.textAlign = "center";
+            p.style.fontSize = "9pt";
+            p.style.margin = "0.05cm 0";
+            p.style.color = "#333";
+          });
+
+          clone.querySelector(".row").style.display = "flex";
+          clone.querySelector(".row").style.gap = "0.6cm";
+          clone.querySelectorAll(".column").forEach((column) => {
+            column.style.flex = "1";
+          });
+          clone.querySelector(
+            ".column:first-child"
+          ).style.borderRight = `2pt solid ${resumeData.styles.accentColor}`;
+          clone.querySelector(".column:first-child").style.paddingRight =
+            "0.3cm";
+          clone.querySelectorAll(".section").forEach((section) => {
+            section.style.marginBottom = "0.3cm";
+          });
+          clone.querySelectorAll(".section h2").forEach((h2) => {
+            h2.style.fontSize = "10pt";
+            h2.style.fontWeight = "bold";
+            h2.style.color = "#555";
+            h2.style.borderBottom = `1pt solid ${resumeData.styles.accentColor}`;
+            h2.style.paddingBottom = "0.1cm";
+            h2.style.margin = "0.2cm 0 0.1cm 0";
+            h2.style.textTransform = "uppercase";
+          });
+          clone.querySelectorAll(".section p, .section li").forEach((el) => {
+            el.style.fontSize = "9pt";
+            el.style.margin = "0.03cm 0";
+            el.style.color = "#333";
+          });
+          clone.querySelectorAll(".section ul").forEach((ul) => {
+            ul.style.margin = "0.03cm 0 0 1cm";
+            ul.style.padding = "0";
+          });
+          clone.querySelectorAll(".section li").forEach((li) => {
+            li.style.lineHeight = "1.3";
+          });
+          clone.querySelectorAll(".job-title").forEach((title) => {
+            title.style.fontSize = "9pt";
+            title.style.fontWeight = "bold";
+            title.style.margin = "0.1cm 0 0.05cm 0";
+            title.style.color = "#333";
+          });
+          clone.querySelectorAll("a").forEach((a) => {
+            a.style.color = a.style.color || "#333";
+            a.style.textDecoration = "none";
+          });
+
+          clone.style.position = "absolute";
+          clone.style.left = "-9999px";
+          document.body.appendChild(clone);
+
+          setTimeout(() => {
+            const scale = 4;
+            const width = 794;
+            const height = 1123;
+
+            html2canvas(clone, {
+              scale: scale,
+              useCORS: true,
+              width: width,
+              height: height,
+              backgroundColor: resumeData.styles.primaryColor,
+              logging: true,
+              ignoreElements: (element) =>
+                element.classList.contains("hide-for-pdf"),
+            })
+              .then((canvas) => {
+                const imgData = canvas.toDataURL("image/png");
+                const pdf = new jsPDF({
+                  orientation: "portrait",
+                  unit: "pt",
+                  format: "a4",
+                });
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+                const canvasHeight = (canvas.height * pdfWidth) / canvas.width;
+
+                let finalWidth = pdfWidth;
+                let finalHeight = canvasHeight;
+                if (canvasHeight > pdfHeight) {
+                  finalHeight = pdfHeight;
+                  finalWidth = (canvas.width * pdfHeight) / canvas.height;
+                }
+
+                const xOffset = (pdfWidth - finalWidth) / 2;
+                const yOffset = (pdfHeight - finalHeight) / 2;
+
+                pdf.addImage(
+                  imgData,
+                  "PNG",
+                  xOffset,
+                  yOffset,
+                  finalWidth,
+                  finalHeight
+                );
+                pdf.save("resume.pdf");
+                document.body.removeChild(clone);
+                setPDFMode(false);
+              })
+              .catch((error) => {
+                console.error("Error generating PDF:", error);
+                alert("Failed to generate PDF. Check console for details.");
+                document.body.removeChild(clone);
+                setPDFMode(false);
+              });
+          }, 100);
+        };
+
+        const sanitizeInput = (value) => {
+          return value.trim() || "<span></span>";
+        };
+
+        const updateContentEditableState = (element) => {
+          const htmlContent = element.innerHTML;
+          const field = element.getAttribute("data-field");
+          const section = element.getAttribute("data-section");
+          const index = element.getAttribute("data-index");
+          const subIndex = element.getAttribute("data-sub-index");
+
+          setResumeData((prev) => {
+            const newData = { ...prev };
+            if (section === "contact" && index !== null) {
+              newData.contact[parseInt(index)] = sanitizeInput(htmlContent);
+            } else if (section === "experience" && index !== null) {
+              if (subIndex !== null) {
+                newData.experience[parseInt(index)].achievements[
+                  parseInt(subIndex)
+                ] = sanitizeInput(htmlContent);
+              } else {
+                newData.experience[parseInt(index)][field] =
+                  sanitizeInput(htmlContent);
+              }
+            } else if (section === "skills" && index !== null) {
+              newData.skills[parseInt(index)] = sanitizeInput(htmlContent);
+            } else if (section === "certifications" && index !== null) {
+              newData.certifications[parseInt(index)] =
+                sanitizeInput(htmlContent);
+            } else if (section === "education" && index !== null) {
+              newData.education[parseInt(index)] = sanitizeInput(htmlContent);
+            } else {
+              newData[field] = sanitizeInput(htmlContent);
+            }
+            return newData;
+          });
+        };
+
+        const handleTextChange = (
+          e,
+          field,
+          section = null,
+          index = null,
+          subIndex = null
+        ) => {
+          updateContentEditableState(e.target);
+          debouncedCheckOverflow();
+        };
+
+        const handleKeyDown = (e, index, achIndex) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const contentSpan = e.target.querySelector(".content") || e.target;
+            const selection = window.getSelection();
+            const range = selection.getRangeAt(0);
+            const br = document.createElement("br");
+            range.insertNode(br);
+            range.setStartAfter(br);
+            range.setEndAfter(br);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            updateContentEditableState(contentSpan);
+            debouncedCheckOverflow();
+          }
+        };
+
+        const handleStyleChange = (field, value) => {
+          setResumeData((prev) => ({
+            ...prev,
+            styles: { ...prev.styles, [field]: value },
+          }));
+
+          if (field === "selectedTextColor") {
+            const selection = window.getSelection();
+            if (!selection.rangeCount || selection.isCollapsed) return;
+
+            const range = selection.getRangeAt(0);
+            const contentEditable = range.commonAncestorContainer;
+            const parentEditable =
+              contentEditable.nodeType === 3
+                ? contentEditable.parentElement
+                : contentEditable;
+            const editableElement = parentEditable.closest("[contenteditable]");
+            if (!editableElement) return;
+
+            const span = document.createElement("span");
+            span.style.color = value;
+
+            try {
+              range.surroundContents(span);
+            } catch (e) {
+              console.warn("Cannot surround contents:", e);
+              const newNode = document.createElement("span");
+              newNode.style.color = value;
+              newNode.appendChild(range.extractContents());
+              range.insertNode(newNode);
+            }
+
+            updateContentEditableState(editableElement);
+            selection.removeAllRanges();
+            debouncedCheckOverflow();
+          }
+        };
+
+        const deleteContact = (index) => {
+          setResumeData((prev) => ({
+            ...prev,
+            contact: prev.contact.filter((_, i) => i !== index),
+          }));
+          debouncedCheckOverflow();
+        };
+
+        const deleteExperience = (index) => {
+          setResumeData((prev) => ({
+            ...prev,
+            experience: prev.experience.filter((_, i) => i !== index),
+          }));
+          debouncedCheckOverflow();
+        };
+
+        const deleteSkill = (index) => {
+          setResumeData((prev) => ({
+            ...prev,
+            skills: prev.skills.filter((_, i) => i !== index),
+          }));
+          debouncedCheckOverflow();
+        };
+
+        const deleteCertification = (index) => {
+          setResumeData((prev) => ({
+            ...prev,
+            certifications: prev.certifications.filter((_, i) => i !== index),
+          }));
+          debouncedCheckOverflow();
+        };
+
+        const deleteEducation = (index) => {
+          setResumeData((prev) => ({
+            ...prev,
+            education: prev.education.filter((_, i) => i !== index),
+          }));
+          debouncedCheckOverflow();
+        };
+
+        const deleteAchievement = (expIndex, achIndex) => {
+          setResumeData((prev) => {
+            const newExperience = [...prev.experience];
+            newExperience[expIndex].achievements = newExperience[
+              expIndex
+            ].achievements.filter((_, i) => i !== achIndex);
+            return { ...prev, experience: newExperience };
+          });
+          debouncedCheckOverflow();
+        };
+
+        const debouncedCheckOverflow = React.useMemo(
+          () => debounce(checkOverflow, 300),
+          []
+        );
+
+        React.useEffect(() => {
+          debouncedCheckOverflow();
+        }, [resumeData, debouncedCheckOverflow]);
+
+        return (
+          <div className={`flex flex-col ${isPDFMode ? "pdf-mode" : ""}`}>
+            <div className="editor-panel">
+              <div className="control-group">
+                <label htmlFor="primaryColor">Primary Color:</label>
+                <input
+                  id="primaryColor"
+                  type="color"
+                  value={resumeData.styles.primaryColor}
+                  onChange={(e) =>
+                    handleStyleChange("primaryColor", e.target.value)
+                  }
+                  aria-label="Select primary background color"
+                />
+              </div>
+              <div className="control-group">
+                <label htmlFor="accentColor">Line Color:</label>
+                <input
+                  id="accentColor"
+                  type="color"
+                  value={resumeData.styles.accentColor}
+                  onChange={(e) =>
+                    handleStyleChange("accentColor", e.target.value)
+                  }
+                  aria-label="Select color for borders and lines"
+                />
+              </div>
+              <div className="control-group">
+                <label htmlFor="textColor">Text Color:</label>
+                <input
+                  id="textColor"
+                  type="color"
+                  value={resumeData.styles.selectedTextColor}
+                  onChange={(e) =>
+                    handleStyleChange("selectedTextColor", e.target.value)
+                  }
+                  aria-label="Select color for highlighted text"
+                />
+              </div>
+              <div className="control-group">
+                <button
+                  onClick={downloadPDF}
+                  disabled={overflowWarning}
+                  aria-label="Download resume as PDF"
+                >
+                  Download PDF
+                </button>
+              </div>
+              {overflowWarning && (
+                <p className="text-red-500 text-sm">
+                  Warning: Content exceeds A4 page size. Please reduce content
+                  to enable PDF download.
+                </p>
+              )}
+            </div>
+            <div className="portrait">
+              <div
+                className="container"
+                style={{
+                  backgroundColor: resumeData.styles.primaryColor,
+                  borderColor: resumeData.styles.accentColor,
+                }}
+              >
+                <div
+                  className="header"
+                  style={{ borderBottomColor: resumeData.styles.accentColor }}
+                >
+                  <h1
+                    contentEditable
+                    onBlur={(e) => handleTextChange(e, "name")}
+                    data-field="name"
+                    dangerouslySetInnerHTML={{ __html: resumeData.name }}
+                    aria-label="Edit name"
+                  />
+                  <p
+                    contentEditable
+                    onBlur={(e) => handleTextChange(e, "title")}
+                    data-field="title"
+                    dangerouslySetInnerHTML={{ __html: resumeData.title }}
+                    aria-label="Edit job title"
+                  />
+                  {resumeData.contact.map((item, index) => (
+                    <p key={index}>
+                      <span
+                        contentEditable
+                        onBlur={(e) =>
+                          handleTextChange(e, "contact", "contact", index)
+                        }
+                        data-field="contact"
+                        data-section="contact"
+                        data-index={index}
+                        dangerouslySetInnerHTML={{ __html: item }}
+                        aria-label={`Edit contact item ${index + 1}`}
+                      />
+                      <button
+                        className="delete-btn hide-for-pdf"
+                        title="Delete Contact"
+                        onClick={() => deleteContact(index)}
+                        aria-label={`Delete contact item ${index + 1}`}
+                      >
+                        Delete
+                      </button>
+                    </p>
+                  ))}
+                </div>
+                <div className="row">
+                  <div
+                    className="column"
+                    style={{ borderRightColor: resumeData.styles.accentColor }}
+                  >
+                    <div className="section">
+                      <h2
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "summaryHeading")}
+                        data-field="summaryHeading"
+                        style={{
+                          borderBottomColor: resumeData.styles.accentColor,
+                        }}
+                        dangerouslySetInnerHTML={{
+                          __html: resumeData.summaryHeading,
+                        }}
+                        aria-label="Edit summary heading"
+                      />
+                      <p
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "summary")}
+                        data-field="summary"
+                        dangerouslySetInnerHTML={{ __html: resumeData.summary }}
+                        aria-label="Edit summary"
+                      />
+                    </div>
+                    <div className="section">
+                      <h2
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "experienceHeading")}
+                        data-field="experienceHeading"
+                        style={{
+                          borderBottomColor: resumeData.styles.accentColor,
+                        }}
+                        dangerouslySetInnerHTML={{
+                          __html: resumeData.experienceHeading,
+                        }}
+                        aria-label="Edit experience heading"
+                      />
+                      {resumeData.experience.map((exp, index) => (
+                        <div key={index}>
+                          <div
+                            className="job-title"
+                            contentEditable
+                            onBlur={(e) =>
+                              handleTextChange(
+                                e,
+                                "company",
+                                "experience",
+                                index
+                              )
+                            }
+                            data-field="company"
+                            data-section="experience"
+                            data-index={index}
+                            dangerouslySetInnerHTML={{ __html: exp.company }}
+                            aria-label={`Edit experience company ${index + 1}`}
+                          />
+                          <p
+                            contentEditable
+                            onBlur={(e) =>
+                              handleTextChange(e, "role", "experience", index)
+                            }
+                            data-field="role"
+                            data-section="experience"
+                            data-index={index}
+                            dangerouslySetInnerHTML={{ __html: exp.role }}
+                            aria-label={`Edit experience role ${index + 1}`}
+                          />
+                          <ul>
+                            {exp.achievements.map((ach, achIndex) => (
+                              <li
+                                key={achIndex}
+                                onKeyDown={(e) =>
+                                  handleKeyDown(e, index, achIndex)
+                                }
+                              >
+                                <span
+                                  contentEditable
+                                  onBlur={(e) =>
+                                    handleTextChange(
+                                      e,
+                                      "achievements",
+                                      "experience",
+                                      index,
+                                      achIndex
+                                    )
+                                  }
+                                  data-field="achievements"
+                                  data-section="experience"
+                                  data-index={index}
+                                  data-sub-index={achIndex}
+                                  dangerouslySetInnerHTML={{ __html: ach }}
+                                  aria-label={`Edit achievement ${
+                                    achIndex + 1
+                                  } for experience ${index + 1}`}
+                                />
+                                <button
+                                  className="delete-btn hide-for-pdf"
+                                  title="Delete Achievement"
+                                  onClick={() =>
+                                    deleteAchievement(index, achIndex)
+                                  }
+                                  aria-label={`Delete achievement ${
+                                    achIndex + 1
+                                  } for experience ${index + 1}`}
+                                >
+                                  Delete
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                          <button
+                            className="delete-btn hide-for-pdf"
+                            title="Delete Experience"
+                            onClick={() => deleteExperience(index)}
+                            aria-label={`Delete experience ${index + 1}`}
+                          >
+                            Delete Experience
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="column">
+                    <div className="section">
+                      <h2
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "skillsHeading")}
+                        data-field="skillsHeading"
+                        style={{
+                          borderBottomColor: resumeData.styles.accentColor,
+                        }}
+                        dangerouslySetInnerHTML={{
+                          __html: resumeData.skillsHeading,
+                        }}
+                        aria-label="Edit skills heading"
+                      />
+                      <ul>
+                        {resumeData.skills.map((skill, index) => (
+                          <li key={index}>
+                            <span
+                              contentEditable
+                              onBlur={(e) =>
+                                handleTextChange(e, "skills", "skills", index)
+                              }
+                              data-field="skills"
+                              data-section="skills"
+                              data-index={index}
+                              dangerouslySetInnerHTML={{ __html: skill }}
+                              aria-label={`Edit skill ${index + 1}`}
+                            />
+                            <button
+                              className="delete-btn hide-for-pdf"
+                              title="Delete Skill"
+                              onClick={() => deleteSkill(index)}
+                              aria-label={`Delete skill ${index + 1}`}
+                            >
+                              Delete
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="section">
+                      <h2
+                        contentEditable
+                        onBlur={(e) =>
+                          handleTextChange(e, "certificationsHeading")
+                        }
+                        data-field="certificationsHeading"
+                        style={{
+                          borderBottomColor: resumeData.styles.accentColor,
+                        }}
+                        dangerouslySetInnerHTML={{
+                          __html: resumeData.certificationsHeading,
+                        }}
+                        aria-label="Edit certifications heading"
+                      />
+                      <ul>
+                        {resumeData.certifications.map((cert, index) => (
+                          <li key={index}>
+                            <span
+                              contentEditable
+                              onBlur={(e) =>
+                                handleTextChange(
+                                  e,
+                                  "certifications",
+                                  "certifications",
+                                  index
+                                )
+                              }
+                              data-field="certifications"
+                              data-section="certifications"
+                              data-index={index}
+                              dangerouslySetInnerHTML={{ __html: cert }}
+                              aria-label={`Edit certification ${index + 1}`}
+                            />
+                            <button
+                              className="delete-btn hide-for-pdf"
+                              title="Delete Certification"
+                              onClick={() => deleteCertification(index)}
+                              aria-label={`Delete certification ${index + 1}`}
+                            >
+                              Delete
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="section">
+                      <h2
+                        contentEditable
+                        onBlur={(e) => handleTextChange(e, "educationHeading")}
+                        data-field="educationHeading"
+                        style={{
+                          borderBottomColor: resumeData.styles.accentColor,
+                        }}
+                        dangerouslySetInnerHTML={{
+                          __html: resumeData.educationHeading,
+                        }}
+                        aria-label="Edit education heading"
+                      />
+                      <ul>
+                        {resumeData.education.map((edu, index) => (
+                          <li key={index}>
+                            <span
+                              contentEditable
+                              onBlur={(e) =>
+                                handleTextChange(
+                                  e,
+                                  "education",
+                                  "education",
+                                  index
+                                )
+                              }
+                              data-field="education"
+                              data-section="education"
+                              data-index={index}
+                              dangerouslySetInnerHTML={{ __html: edu }}
+                              aria-label={`Edit education ${index + 1}`}
+                            />
+                            <button
+                              className="delete-btn hide-for-pdf"
+                              title="Delete Education"
+                              onClick={() => deleteEducation(index)}
+                              aria-label={`Delete education ${index + 1}`}
+                            >
+                              Delete
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<ResumeEditor />);
+    </script>
+  </body>
+</html>
